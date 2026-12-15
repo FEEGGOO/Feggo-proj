@@ -1,0 +1,65 @@
+services:
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: gather_local
+      MYSQL_USER: gather_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-gather-local-only-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-local-only-change-me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - gather_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: development
+      SECRET_KEY: ${SECRET_KEY:-local-gather-secret-change-before-sharing-123456}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-gather-jwt-secret-change-before-sharing-123456}
+      DATABASE_URL: mysql+pymysql://gather_app:${MYSQL_PASSWORD:-gather-local-only-change-me}@database:3306/gather_local
+      CORS_ORIGINS: http://localhost:5173
+      FRONTEND_URL: http://localhost:5173
+      INVITE_CODE: ${INVITE_CODE:-0782272830}
+      UPLOAD_FOLDER: /app/backend/uploads
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - gather_uploads:/app/backend/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+
+  web:
+    image: node:22-alpine
+    working_dir: /workspace/frontend
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: /api
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/workspace/frontend
+      - gather_web_node_modules:/workspace/frontend/node_modules
+    depends_on:
+      - api
+
+volumes:
+  gather_mysql_data:
+  gather_uploads:
+  gather_web_node_modules:

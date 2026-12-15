@@ -1,0 +1,4 @@
+# Minimal MySQL 8 container for a private Render service.
+# Render injects MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD and MYSQL_ROOT_PASSWORD.
+FROM mysql:8.0
+EXPOSE 3306

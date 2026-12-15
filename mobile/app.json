@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "FEGGO PROJ",
+    "slug": "feggo-proj",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f8f7f3",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
+        "CFBundleDisplayName": "FEGGO PROJ"
+      }
+    },
+    "android": {
+      "usesCleartextTraffic": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/feggo-logo.png",
+        "backgroundColor": "#171512"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FEGGO PROJ needs photo access so you can share moments."
+        }
+      ]
+    ],
+    "icon": "./assets/feggo-logo.png",
+    "splash": {
+      "image": "./assets/feggo-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#171512"
+    }
+  }
+}

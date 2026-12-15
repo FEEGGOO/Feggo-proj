@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+**/.env
+**/.venv
+**/venv
+**/node_modules
+**/dist
+**/.expo
+**/__pycache__
+**/*.pyc
+backend/uploads/*
+!backend/uploads/.gitkeep
+*.db
+*.log

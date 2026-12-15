@@ -1,0 +1,37 @@
+# secrets - never commit
+.env
+.env.*
+!.env.example
+*.env.local
+
+# generated environments
+.venv/
+venv/
+
+# backend
+backend/venv/
+backend/.venv/
+__pycache__/
+*.pyc
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/*.db
+
+# web + mobile
+node_modules/
+frontend/dist/
+frontend/.vite/
+mobile/.expo/
+mobile/build/
+mobile/dist/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log

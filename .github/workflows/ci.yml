@@ -1,0 +1,63 @@
+name: FEGGO PROJ CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r backend/requirements.txt
+      - name: Compile Python sources
+        run: python -m compileall -q backend
+      - name: Run backend tests
+        working-directory: backend
+        env:
+          ENVIRONMENT: test
+          SECRET_KEY: ci-only-secret-not-for-production
+          JWT_SECRET_KEY: ci-only-jwt-secret-not-for-production
+          DATABASE_URL: "sqlite:///:memory:"
+        run: python tests/test_api.py
+
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm run build
+
+  mobile:
+    name: Mobile dependency and config check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - working-directory: mobile
+        run: npm ci
+      - working-directory: mobile
+        run: node -e "const p=require('./package.json'); const a=require('./app.json'); if(!p.dependencies.expo || !a.expo.slug) process.exit(1); console.log('Expo manifest OK')"
